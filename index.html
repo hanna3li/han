@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>判断题专项刷题</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f2f5f9;color:#1a202c}
+.screen{display:none;min-height:100vh;padding-bottom:90px}
+.screen.active{display:block}
+.container{max-width:640px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#2b6cb0,#3182ce);color:#fff;padding:32px 20px 28px;border-radius:0 0 24px 24px;text-align:center}
+.hero h1{margin:0 0 6px;font-size:21px}
+.hero p{margin:0;opacity:.85;font-size:13px}
+.stats{display:flex;gap:12px;margin:16px 0}
+.stat{flex:1;background:#fff;border-radius:14px;padding:14px 8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.stat .num{font-size:23px;font-weight:700;color:#2b6cb0}
+.stat .label{font-size:12px;color:#718096;margin-top:2px}
+.menu{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.btn{border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:600;cursor:pointer;width:100%;transition:transform .1s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45}
+.btn-primary{background:#3182ce;color:#fff}
+.btn-secondary{background:#fff;color:#2d3748;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn-danger{background:#fff;color:#e53e3e;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.btn-sm{padding:10px 14px;font-size:13px;width:auto;border-radius:10px}
+.btn-outline{background:#fff;border:2px solid #e2e8f0;color:#4a5568}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;position:sticky;top:0;z-index:10;box-shadow:0 1px 4px rgba(0,0,0,.05)}
+.progress-text{font-size:14px;color:#4a5568;font-weight:600}
+.back-btn{background:none;border:none;font-size:15px;color:#3182ce;padding:6px}
+.fav-btn{background:none;border:none;font-size:24px;padding:6px;color:#a0aec0}
+.q-card{background:#fff;border-radius:16px;padding:20px 16px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.q-num{font-size:12px;color:#3182ce;font-weight:600;margin-bottom:8px}
+.q-text{font-size:17px;line-height:1.6;font-weight:600;margin-bottom:16px}
+.option{display:flex;align-items:flex-start;gap:10px;padding:14px;border:2px solid #e2e8f0;border-radius:12px;margin-bottom:10px;cursor:pointer;background:#fff;transition:all .15s}
+.option:active{background:#f7fafc}
+.option .letter{width:26px;height:26px;border-radius:50%;background:#edf2f7;color:#4a5568;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.option .text{flex:1;font-size:15px;line-height:1.5;color:#2d3748}
+.option.selected{border-color:#3182ce;background:#ebf4ff}
+.option.selected .letter{background:#3182ce;color:#fff}
+.option.correct{border-color:#38a169;background:#f0fff4}
+.option.correct .letter{background:#38a169;color:#fff}
+.option.wrong{border-color:#e53e3e;background:#fff5f5}
+.option.wrong .letter{background:#e53e3e;color:#fff}
+.option.disabled{cursor:default}
+.feedback{border-radius:12px;padding:14px;margin-top:12px;font-size:14px;line-height:1.6}
+.feedback.ok{background:#f0fff4;border:1px solid #c6f6d5;color:#276749}
+.feedback.err{background:#fff5f5;border:1px solid #fed7d7;color:#c53030}
+.feedback .ans{font-weight:700}
+.bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;box-shadow:0 -1px 6px rgba(0,0,0,.06);max-width:640px;margin:0 auto}
+.bottom-bar .btn{flex:1;padding:14px}
+.result-card{background:#fff;border-radius:20px;padding:32px 20px;text-align:center;margin-top:40px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.result-card .big{font-size:48px;font-weight:800;color:#3182ce}
+.result-card .sub{color:#718096;margin-top:8px;font-size:14px}
+</style>
+</head>
+<body>
+
+<div id="home" class="screen active">
+  <div class="hero">
+    <h1>📷 判断题专项刷题</h1>
+    <p>2026年婚嫁技能竞赛 · 理论题库</p>
+  </div>
+  <div class="container">
+    <div class="stats">
+      <div class="stat"><div class="num" id="stat-total">0</div><div class="label">总题数</div></div>
+      <div class="stat"><div class="num" id="stat-done">0</div><div class="label">已做</div></div>
+      <div class="stat"><div class="num" id="stat-rate">0%</div><div class="label">正确率</div></div>
+    </div>
+    <div class="menu">
+      <button class="btn btn-primary" onclick="startQuiz('sequence')">📖 顺序刷题</button>
+      <button class="btn btn-secondary" onclick="startQuiz('random')">🔀 随机刷题</button>
+      <button class="btn btn-secondary" onclick="startQuiz('wrong')">❌ 错题本 <span id="wrong-count"></span></button>
+      <button class="btn btn-secondary" onclick="startQuiz('favorite')">⭐ 收藏夹 <span id="fav-count"></span></button>
+      <button class="btn btn-danger" onclick="resetAll()">🗑️ 重置全部进度</button>
+    </div>
+  </div>
+</div>
+
+<div id="quiz" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="showHome()">‹ 返回</button>
+    <span class="progress-text" id="progress-text">1 / 138</span>
+    <button class="fav-btn" id="fav-btn" onclick="toggleFavorite()">☆</button>
+  </div>
+  <div class="container">
+    <div class="q-card">
+      <div class="q-num" id="q-num">第 1 题</div>
+      <div class="q-text" id="q-text"></div>
+      <div id="options"></div>
+      <div id="feedback"></div>
+    </div>
+  </div>
+  <div class="bottom-bar">
+    <button class="btn btn-outline" id="prev-btn" onclick="prevQuestion()">上一题</button>
+    <button class="btn btn-primary" id="action-btn" onclick="actionClick()">提交答案</button>
+  </div>
+</div>
+
+<div id="result" class="screen">
+  <div class="container">
+    <div class="result-card">
+      <div class="big" id="result-rate">0%</div>
+      <div class="sub" id="result-text"></div>
+    </div>
+    <div class="menu" style="margin-top:24px">
+      <button class="btn btn-primary" onclick="showHome()">返回首页</button>
+      <button class="btn btn-secondary" onclick="startQuiz('wrong')">查看错题</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+{id:1,q:"快门速度越快，照片中的动态模糊效果越明显。",options:["正确","错误"],answer:"B"},
+{id:2,q:"光圈值越小（如f/2.8），景深越浅，背景越容易虚化。",options:["正确","错误"],answer:"A"},
+{id:3,q:"ISO感光度越高，照片的噪点可能会越多。",options:["正确","错误"],answer:"A"},
+{id:4,q:"广角镜头适合拍摄特写，因为它可以压缩前后景物的距离。",options:["正确","错误"],answer:"B"},
+{id:5,q:"使用三脚架拍摄夜景，可以避免长曝光时的画面抖动。",options:["正确","错误"],answer:"A"},
+{id:6,q:"在逆光拍摄时，使用闪光灯可以帮助前景主体保持清晰。",options:["正确","错误"],answer:"A"},
+{id:7,q:"摄影中，白平衡设置不影响照片的色调。",options:["正确","错误"],answer:"B"},
+{id:8,q:"在低光环境下使用低ISO值可以减少画面中的噪点。",options:["正确","错误"],answer:"A"},
+{id:9,q:"长焦镜头的视角较窄，适合拍摄远距离物体的特写。",options:["正确","错误"],answer:"A"},
+{id:10,q:"使用广角镜头拍摄人像时，容易产生畸变效果。",options:["正确","错误"],answer:"A"},
+{id:11,q:"曝光补偿主要用于调整色彩的饱和度。",options:["正确","错误"],answer:"B"},
+{id:12,q:"快门速度对画面的亮度没有影响，主要影响的是清晰度。",options:["正确","错误"],answer:"B"},
+{id:13,q:"使用鱼眼镜头可以拍摄出超广角的效果，但画面会产生明显的变形。",options:["正确","错误"],answer:"A"},
+{id:14,q:"在户外强光下拍摄，使用偏振镜可以减少反光并增强色彩对比度。",options:["正确","错误"],answer:"A"},
+{id:15,q:"在手机摄影中，HDR模式有助于平衡照片的高光和阴影区域。",options:["正确","错误"],answer:"A"},
+{id:16,q:"光圈值越大（如f/16），画面越暗，景深也越深。",options:["正确","错误"],answer:"A"},
+{id:17,q:"ISO是指相机的焦距，决定了照片的清晰度。",options:["正确","错误"],answer:"B"},
+{id:18,q:"在手机摄影中，人像模式通常会自动虚化背景以突出主体。",options:["正确","错误"],answer:"A"},
+{id:19,q:"动态范围越高，相机越能够同时捕捉明暗细节。",options:["正确","错误"],answer:"A"},
+{id:20,q:"微距摄影通常用于拍摄远景，增强空间感。",options:["正确","错误"],answer:"B"},
+{id:21,q:"使用连拍模式可以捕捉连续动作，适合运动摄影。",options:["正确","错误"],answer:"A"},
+{id:22,q:"在夜景拍摄时，使用长曝光可以捕捉到光轨效果。",options:["正确","错误"],answer:"A"},
+{id:23,q:"手持拍摄时，快门速度越慢，画面越容易模糊。",options:["正确","错误"],answer:"A"},
+{id:24,q:"在拍摄时适当的留白可以使画面更具层次感。",options:["正确","错误"],answer:"A"},
+{id:25,q:"使用长焦镜头拍摄时，背景虚化效果比广角镜头更明显。",options:["正确","错误"],answer:"A"},
+{id:26,q:"白平衡设置影响画面的曝光和亮度。",options:["正确","错误"],answer:"B"},
+{id:27,q:"拍摄逆光剪影时，使用低ISO和快门优先模式可以获得较好的效果。",options:["正确","错误"],answer:"A"},
+{id:28,q:"在光线充足的环境中拍摄，使用低ISO有助于获得清晰画面。",options:["正确","错误"],answer:"A"},
+{id:29,q:"广角镜头适合拍摄建筑、风景等广阔场景。",options:["正确","错误"],answer:"A"},
+{id:30,q:"使用高ISO值拍摄时可以完全避免噪点问题。",options:["正确","错误"],answer:"B"},
+{id:31,q:"曝光三角包含快门速度、ISO和焦距三个元素。",options:["正确","错误"],answer:"B"},
+{id:32,q:"在摄影中，光圈越小，曝光量越大，画面越亮。",options:["正确","错误"],answer:"B"},
+{id:33,q:"在手机摄影中，使用HDR模式可以帮助减少夜景中的噪点。",options:["正确","错误"],answer:"B"},
+{id:34,q:"点测光模式适合在高反差的场景中准确测量特定区域的曝光。",options:["正确","错误"],answer:"A"},
+{id:35,q:"使用长焦镜头时，相机的抖动对画面影响较小。",options:["正确","错误"],answer:"B"},
+{id:36,q:"光圈值越小（如f/1.8），镜头进光量越多，适合低光环境。",options:["正确","错误"],answer:"A"},
+{id:37,q:"手机摄像头的像素越高，画质就一定越好。",options:["正确","错误"],answer:"B"},
+{id:38,q:"使用慢速快门可以表现出物体运动的动态模糊效果。",options:["正确","错误"],answer:"A"},
+{id:39,q:"使用自然光拍摄人像通常比使用闪光灯更能展现自然的色彩和细节。",options:["正确","错误"],answer:"A"},
+{id:40,q:"在低光环境下，增加ISO值可以提高亮度，但可能会增加噪点。",options:["正确","错误"],answer:"A"},
+{id:41,q:"微距拍摄中使用小光圈会增加景深，使更多细节清晰。",options:["正确","错误"],answer:"A"},
+{id:42,q:"在晴朗的正午拍摄，最常使用的白平衡设置是阴天模式。",options:["正确","错误"],answer:"B"},
+{id:43,q:"通过改变焦距可以改变画面的景深和视角。",options:["正确","错误"],answer:"A"},
+{id:44,q:"在手机摄影中，手动模式允许用户调整曝光、ISO和白平衡等参数。",options:["正确","错误"],answer:"A"},
+{id:45,q:"曝光不足的照片通常会表现为色彩饱和度低、暗部细节不足。",options:["正确","错误"],answer:"A"},
+{id:46,q:"在相机的自动模式下，所有参数都由用户手动控制。",options:["正确","错误"],answer:"B"},
+{id:47,q:"长曝光拍摄夜景时，最好使用三脚架来避免画面抖动。",options:["正确","错误"],answer:"A"},
+{id:48,q:"画面中主体的突出效果不受光圈大小的影响。",options:["正确","错误"],answer:"B"},
+{id:49,q:"微距拍摄适合展示细小物体的纹理和细节。",options:["正确","错误"],answer:"A"},
+{id:50,q:"反光板通常用于补充自然光，减少阴影。",options:["正确","错误"],answer:"A"},
+{id:51,q:"婚礼现场中的光线强弱的变化可以营造一种更舒适柔美的氛围，也更能体现韵律之美。",options:["正确","错误"],answer:"A"},
+{id:52,q:"一点透视又被成为成角透视。",options:["正确","错误"],answer:"B"},
+{id:53,q:"构图阶段在婚礼现场完整图的手绘设计中是非常不重要的内容，不必在意。",options:["正确","错误"],answer:"B"},
+{id:54,q:"RGB色环的定义与原理：光学减色法模型，基于红(R)、绿(G)、蓝(B)三基色，独立不可互生。",options:["正确","错误"],answer:"B"},
+{id:55,q:"CMYK色环是CIE1931色度图的简化圆环投影，体现人眼感知光谱。",options:["正确","错误"],answer:"B"},
+{id:56,q:"印刷加色法模型，基于青(C)、品红(M)、黄(Y)、黑(K)四色，通过吸收反射光呈色。",options:["正确","错误"],answer:"B"},
+{id:57,q:"RGB色环的混色特性是：越叠加越暗；R + G + B 理论得黑，实际需B校正深褐。",options:["正确","错误"],answer:"B"},
+{id:58,q:"传统美术色环（RGB）的定义与历史定位是：早期颜料混合经验模型，三原色为红(R)、绿(G)、蓝(B)。",options:["正确","错误"],answer:"B"},
+{id:59,q:"传统美术色环（RGB）的混色局限性是：R+B→浊紫(非高饱和品红)，G+B→灰绿，色域宽于CMYK。",options:["正确","错误"],answer:"B"},
+{id:60,q:"传统美术色环（RGB）的应用场景是：美术教育、手绘、水彩/油画调色等非数码/非印刷语境。",options:["正确","错误"],answer:"B"},
+{id:61,q:"RYB色彩模式是自发光媒介；加色；越混越亮；用于屏幕显示（摄影、影视、网页)。",options:["正确","错误"],answer:"B"},
+{id:62,q:"CMYK 色彩模式是反射媒介；加色；越混越亮；用于印刷输出（画册、海报、请柬)。",options:["正确","错误"],answer:"B"},
+{id:63,q:"RGB色彩模式是经验性艺术模型；非科学精确但教学普适；侧重主观调色逻辑。",options:["正确","错误"],answer:"B"},
+{id:64,q:"色环度数划分与配色关系中的中差色(0°-45°) 是指：中等对比，平衡活力与协调，常用于主次分明的设计。",options:["正确","错误"],answer:"B"},
+{id:65,q:"色环度数划分与配色关系中的同类色 (90°）是指：同一色相不同明度/纯度，和谐统一，强调层次感。",options:["正确","错误"],answer:"B"},
+{id:66,q:"色环度数划分与配色关系中的邻近色（180°) 是指：相邻色相组合，柔和过渡，视觉舒适且具变化。",options:["正确","错误"],answer:"B"},
+{id:67,q:"色环度数划分与配色关系中的互补色（45°-60°）是指：最强对比关系，高张力与视觉焦点，需控制面积比（如7:3)。",options:["正确","错误"],answer:"B"},
+{id:68,q:"HSB与HSV色彩模型是指：实质同一模型：H（色相)、B/V (饱和度)、S (明度），S 指颜色最大明度值。",options:["正确","错误"],answer:"B"},
+{id:69,q:"HSL 色彩模型是指：H(色相)、S(亮度)、L(饱和度)，L 为黑白轴中心值（0%=黑，100%=白，50%=纯色），HSL的S 从黑经纯色到白，色域更对称，更适合UI/设计直觉调节。",options:["正确","错误"],answer:"B"},
+{id:70,q:"SketchBook色环辅助工具 Coolorus的工具定位是：SketchBook原生无色环，Coolorus为第三方插件 (v2.7.1)，提供可视化交互式色环。",options:["正确","错误"],answer:"B"},
+{id:71,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“模式切换”模块是指：RYB→CMYK色域实时切换。",options:["正确","错误"],answer:"B"},
+{id:72,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“色域锁定”模块是指：正方形(默认RGB)→三角形（扩展色域）切换。",options:["正确","错误"],answer:"B"},
+{id:73,q:"SketchBook色环辅助工具 Coolorus的核心功能模块中的“双色切换”模块是指：前景色/背景色一键互换。",options:["正确","错误"],answer:"B"},
+{id:74,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“数值联动”模块是指：实时同步RGB/CMYK/ HSB/LAB/（C/W）多格式数值。",options:["正确","错误"],answer:"B"},
+{id:75,q:"Photoshop 色环辅助工具 Coolorus 的六大智能配色方案中，四元组方案（Triadic)是指：色环上构成等腰三角形（非等边），均衡活泼（如青-橙-紫) 。",options:["正确","错误"],answer:"B"},
+{id:76,q:"Photoshop 色环辅助工具 Coolorus 的六大智能配色方案中，二元组方案（Tetradic)是指：两组互补色构成矩形，丰富多元，需主次色控制避免杂乱。",options:["正确","错误"],answer:"B"},
+{id:77,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，互补色方案(Monochromatic)是指：同一色相不同明度/饱和度，营造静谧高级感。",options:["正确","错误"],answer:"B"},
+{id:78,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，单色方案（Complementary)是指：180°对立互补色，强化视觉冲击，需注意面积与灰度平衡。",options:["正确","错误"],answer:"B"},
+{id:79,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，类似色方案（Analogous)是指：连续色相（如蓝-蓝紫-紫)，柔和自然，适合氛围营造。",options:["正确","错误"],answer:"B"},
+{id:80,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，类比方案（Split-Complementary)是指：选定主色后，取其互补色两侧邻近色，兼顾对比与调和。",options:["正确","错误"],answer:"B"},
+{id:81,q:"在进行婚礼色彩设计实践时，遵循媒介先行原则，数字展示（PPT/电子请束）用 RYB；印刷物料（请柬/桌卡/丝带)必转CMYK。",options:["正确","错误"],answer:"B"},
+{id:82,q:"在进行婚礼色彩设计实践的配色策略选择时，可以在 Photoshop色环辅助工具 Coolorus中选择单色/邻近色→年轻活力感；选择互补/三元组→典雅仪式主题；选择四元组→多元素节庆风。",options:["正确","错误"],answer:"B"},
+{id:83,q:"在进行婚礼色彩设计实践的工具落地建议方面，可以在 Photoshop色环辅助工具 Coolorus中预设婚礼主色，锁定’滑块′调叠色、 ‘混合器’试明度，导出CMYK色值交付印刷。",options:["正确","错误"],answer:"B"},
+{id:84,q:"色彩情感原理：是指色彩通过色相、明度、饱和度作用于视觉神经，引发心理联想与情绪反应；不同色系（红、橙、黄、绿、蓝、紫）具有差异化情感表达。",options:["正确","错误"],answer:"A"},
+{id:85,q:"以九宫格选色法中的浅正红色为例，其中的4号位，属于高明度、中饱和度，接近粉色，明亮柔和，适用于时尚年轻女性主题。",options:["正确","错误"],answer:"B"},
+{id:86,q:"以九宫格选色法中的亮正红色为例，其中的1号位，属于高饱和度，鲜明有力。",options:["正确","错误"],answer:"B"},
+{id:87,q:"以九宫格选色法中的深正红色为例，其中的1号位到3 号位，低明度，色相倾向弱，需谨慎使用，9号位近黑，宜作点缀或搭配高明度色。",options:["正确","错误"],answer:"B"},
+{id:88,q:"九宫格选色法的核心规则是：固定色相（S 值），纵向为明度（H值）递减，横向 为饱和度（B值）递增，形成 3x3色阶矩阵。",options:["正确","错误"],answer:"B"},
+{id:89,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 4-6号位属于高明度区，安全易控，适合主视觉与主体色（如人物服装)。",options:["正确","错误"],answer:"B"},
+{id:90,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 3-5号位属于中低明度，色相趋于灰暗，需注意辨识度。",options:["正确","错误"],answer:"B"},
+{id:91,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 4-6号位属于极低明度，近黑色，色彩倾向微弱，设计中慎用，仅限小面积点缀。",options:["正确","错误"],answer:"B"},
+{id:92,q:"SketchBook pro软件的背景与发展历程是：早期发展（2009-2013）阶段，Autodesk公司在2009年发布SketchBook Mobile(iOS首发)，2013 年推出工业级SketchBookPro，整合手绘与矢量化流程。",options:["正确","错误"],answer:"B"},
+{id:93,q:"SketchBook pro软件的背景与发展历程是：多平台扩展（2014-2019）阶段，Autodesk公司在 2014 年上线 iPad/Android 专业版；2015 年全球下载破 1100 万；2019年 5 月全面免费化，取消内购。",options:["正确","错误"],answer:"B"},
+{id:94,q:"SketchBook pro软件的背景与发展历程是：独立运营与持续发展（2020-2021+）阶段，2020年支持iPad Pro+Apple Pencil; 2022 年6 月30日Autodesk公司终止支持，移交Sketchbook，Inc.；2023-2026年持续更新多平台版本(Mac 9.3.12、Android 6.2.4、Tablet 5.2.20)。",options:["正确","错误"],answer:"B"},
+{id:95,q:"RGB色环的定义与原理：光学加色法模型，基于红(R)、绿(G)、蓝(B)三基色，独立不可互生。",options:["正确","错误"],answer:"A"},
+{id:96,q:"RGB色环是CIE1931色度图的简化圆环投影，体现人眼感知光谱。",options:["正确","错误"],answer:"A"},
+{id:97,q:"印刷减色法模型，基于青(C)、品红(M)、黄(Y)、黑(K)四色，通过吸收反射光呈色。",options:["正确","错误"],answer:"A"},
+{id:98,q:"CMYK色环的混色特性是：越叠加越暗；C+M+Y理论得黑，实际需K校正深褐。",options:["正确","错误"],answer:"A"},
+{id:99,q:"传统美术色环（RYB）的定义与历史定位是：早期颜料混合经验模型，三原色为红(R)、黄(Y)、蓝(B)。",options:["正确","错误"],answer:"A"},
+{id:100,q:"传统美术色环（RYB）的混色局限性是：R+B→浊紫(非高饱和品红)，Y+B→灰绿，色域窄于CMYK。",options:["正确","错误"],answer:"A"},
+{id:101,q:"传统美术色环（RYB）的应用场景是：美术教育、手绘、水彩/油画调色等非数码/非印刷语境。",options:["正确","错误"],answer:"A"},
+{id:102,q:"RGB色彩模式是自发光媒介；加色；越混越亮；用于屏幕显示（摄影、影视、网页)。",options:["正确","错误"],answer:"A"},
+{id:103,q:"CMYK色彩模式是反射媒介；减色；越混越暗；用于印刷输出（画册、海报、请柬)。",options:["正确","错误"],answer:"A"},
+{id:104,q:"RYB色彩模式是经验性艺术模型；非科学精确但教学普适；侧重主观调色逻辑。",options:["正确","错误"],answer:"A"},
+{id:105,q:"色环度数划分与配色关系中的中差色(90°) 是指：中等对比，平衡活力与协调，常用于主次分明的设计。",options:["正确","错误"],answer:"A"},
+{id:106,q:"色环度数划分与配色关系中的同类色 (0°-45°）是指：同一色相不同明度/纯度，和谐统一，强调层次感。",options:["正确","错误"],answer:"A"},
+{id:107,q:"色环度数划分与配色关系中的邻近色（45°-60°) 是指：相邻色相组合，柔和过渡，视觉舒适且具变化。",options:["正确","错误"],answer:"A"},
+{id:108,q:"色环度数划分与配色关系中的互补色（180°）是指：最强对比关系，高张力与视觉焦点，需控制面积比（如7:3)。",options:["正确","错误"],answer:"A"},
+{id:109,q:"HSB与 HSV色彩模型是指：实质同一模型：H（色相)、S(饱和度)、B/V(明度），B/V指颜色最大明度值。",options:["正确","错误"],answer:"A"},
+{id:110,q:"HSL色彩模型是指：H(色相)、S(饱和度)、L(亮度)，L为黑白轴中心值（0%=黑，100%=白，50%=纯色），HSL 的L 从黑经纯色到白，色域更对称，更适合UI/设计直觉调节。",options:["正确","错误"],answer:"A"},
+{id:111,q:"Photoshop色环辅助工具 Coolorus的工具定位是：Photoshop原生无色环，Coolorus为第三方插件 (v2.7.1)，提供可视化交互式色环。",options:["正确","错误"],answer:"A"},
+{id:112,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“模式切换”模块是指：RGB→CMYK色域实时切换。",options:["正确","错误"],answer:"A"},
+{id:113,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“色域锁定”模块是指：三角形(默认 RGB)→正方形（扩展色域）切换。",options:["正确","错误"],answer:"A"},
+{id:114,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“双色切换”模块是指：前景色/背景色一键互换。",options:["正确","错误"],answer:"A"},
+{id:115,q:"Photoshop色环辅助工具 Coolorus的核心功能模块中的“数值联动”模块是指：实时同步RGB/CMYK/ HSV/LAB/（B/W）多格式数值。",options:["正确","错误"],answer:"A"},
+{id:116,q:"Photoshop 色环辅助工具 Coolorus 的六大智能配色方案中，三元组方案（Triadic)是指：色环上构成等腰三角形（非等边），均衡活泼（如青-橙-紫) 。",options:["正确","错误"],answer:"A"},
+{id:117,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，四元组方案（Tetradic)是指：两组互补色构成矩形，丰富多元，需主次色控制避免杂乱。",options:["正确","错误"],answer:"A"},
+{id:118,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，单色方案(Monochromatic)是指：同一色相不同明度/饱和度，营造静谧高级感。",options:["正确","错误"],answer:"A"},
+{id:119,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，互补方案（Complementary)是指：180°对立互补色，强化视觉冲击，需注意面积与灰度平衡。",options:["正确","错误"],answer:"A"},
+{id:120,q:"Photoshop 色环辅助工具 Coolorus 的六大智能配色方案中，类比方案（Analogous)是指：连续色相（如蓝-蓝紫-紫)，柔和自然，适合氛围营造。",options:["正确","错误"],answer:"A"},
+{id:121,q:"Photoshop色环辅助工具 Coolorus的六大智能配色方案中，类似色方案（Split-Complementary)是指：选定主色后，取其互补色两侧邻近色，兼顾对比与调和。",options:["正确","错误"],answer:"A"},
+{id:122,q:"在进行婚礼色彩设计实践时，遵循媒介先行原则，数字展示（PPT/电子请束）用 RGB；印刷物料（请柬/桌卡/丝带)必转CMYK。",options:["正确","错误"],answer:"A"},
+{id:123,q:"在进行婚礼色彩设计实践的配色策略选择时，可以在 Photoshop色环辅助工具 Coolorus中选择单色/邻近色→典雅仪式感；选择互补/三元组→年轻活力主题；选择四元组→多元素节庆风。",options:["正确","错误"],answer:"A"},
+{id:124,q:"在进行婚礼色彩设计实践的工具落地建议方面，可以在 Photoshop色环辅助工具 Coolorus中预设婚礼主色，锁定’滑块′调明度、 ‘混合器’试叠色，导出CMYK色值交付印刷。",options:["正确","错误"],answer:"A"},
+{id:125,q:"以九宫格选色法中的浅正红色为例，其中的1号位/2号位，属于高明度、中饱和度，接近粉色，明亮柔和，适用于时尚年轻女性主题。",options:["正确","错误"],answer:"A"},
+{id:126,q:"以九宫格选色法中的亮正红色为例，其中的3号位，属于高饱和度，鲜明有力。",options:["正确","错误"],answer:"A"},
+{id:127,q:"以九宫格选色法中的深正红色为例，其中的6号位到9 号位，低明度，色相倾向弱，需谨慎使用，9号位近黑，宜作点缀或搭配高明度色。",options:["正确","错误"],answer:"A"},
+{id:128,q:"九宫格选色法的核心规则是：固定色相（H 值），纵向为明度（B值）递减，横向 为饱和度（S 值）递增，形成3x3色阶矩阵。",options:["正确","错误"],answer:"A"},
+{id:129,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 1-3号位属于高明度区，安全易控，适合主视觉与主体色（如人物服装)。",options:["正确","错误"],answer:"A"},
+{id:130,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 5-7号位属于中低明度，色相趋于灰暗，需注意辨识度。",options:["正确","错误"],answer:"A"},
+{id:131,q:"在 Photoshop的“拾色器”对话框中，有一个面积较大的正方形选择区域，其中的 8-9号位属于极低明度，近黑色，色彩倾向微弱，设计中慎用，仅限小面积点缀。",options:["正确","错误"],answer:"A"},
+{id:132,q:"SketchBook pro 软件的背景与发展历程是：早期发展（2009-2011）阶段，Autodesk公司在2009年发布SketchBook Mobile(iOS 首发)，2011年推出工业级SketchBookPro，整合手绘与矢量化流程。",options:["正确","错误"],answer:"A"},
+{id:133,q:"SketchBook pro 软件的背景与发展历程是：多平台扩展（2012-2018）阶段，Autodesk公司在2012年上线iPad/Android 专业版；2013年全球下载破 1100万；2018年 5月全面免费化，取消内购。",options:["正确","错误"],answer:"A"},
+{id:134,q:"SketchBook pro 软件的背景与发展历程是：独立运营与持续发展（2019-2021+）阶段，2019年支持iPad Pro+Apple Pencil; 2021 年6 月30日Autodesk公司终止支持，移交Sketchbook，Inc.；2025-2026年持续更新多平台版本(Mac 9.3.12、Android 6.2.4、Tablet 5.2.20)。",options:["正确","错误"],answer:"A"},
+{id:135,q:"在同一光线环境中拍摄视频时，设置并锁定白平衡有助于避免镜头之间出现明显色温跳变。",options:["正确","错误"],answer:"A"},
+{id:136,q:"用 4K分辨率拍摄并最终输出 1080P视频，可以为后期适度裁切和二次构图留出空间。",options:["正确","错误"],answer:"A"},
+{id:137,q:"素材只复制到一个硬盘后，就可以立即格式化原存储卡，不需要检查文件是否完整。",options:["正确","错误"],answer:"B"},
+{id:138,q:"ND 减光镜的主要作用是减少进入镜头的光线，从而帮助在强光下控制光圈和快门速度。",options:["正确","错误"],answer:"A"}
+];
+
+const STORAGE_KEY='photo_pd_quiz_v1';
+let store={answers:{},correct:{},favorites:[],wrong:[]};
+let state={mode:'sequence',list:[],index:0,selected:null,submitted:false};
+
+function $(id){return document.getElementById(id)}
+function loadStore(){try{const s=localStorage.getItem(STORAGE_KEY);if(s)store=Object.assign(store,JSON.parse(s));}catch(e){}
+store.answers=store.answers||{};store.correct=store.correct||{};store.favorites=store.favorites||[];store.wrong=store.wrong||[];}
+function saveStore(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(store));}catch(e){}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');window.scrollTo(0,0);}
+function showHome(){renderHome();showScreen('home');}
+
+function renderHome(){
+  $('stat-total').textContent=QUESTIONS.length;
+  const done=Object.keys(store.answers).length;
+  const correct=Object.values(store.correct).filter(v=>v===true).length;
+  $('stat-done').textContent=done;
+  $('stat-rate').textContent=done?Math.round(correct/done*100)+'%':'0%';
+  $('wrong-count').textContent=store.wrong.length?'('+store.wrong.length+')':'';
+  $('fav-count').textContent=store.favorites.length?'('+store.favorites.length+')':'';
+}
+
+function startQuiz(mode){
+  let list;
+  if(mode==='sequence')list=QUESTIONS.map(q=>q.id);
+  else if(mode==='random'){list=QUESTIONS.map(q=>q.id);for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}}
+  else if(mode==='wrong')list=store.wrong.slice();
+  else if(mode==='favorite')list=store.favorites.slice();
+  if(!list||list.length===0){alert(mode==='wrong'?'错题本还是空的，先去刷题吧！':mode==='favorite'?'还没有收藏题目':'暂无题目');return;}
+  state={mode,list,index:0,selected:null,submitted:false};
+  showScreen('quiz');renderQuiz();
+}
+
+function renderQuiz(){
+  const id=state.list[state.index];
+  const q=QUESTIONS.find(x=>x.id===id);
+  const total=state.list.length;
+  $('progress-text').textContent=(state.index+1)+' / '+total;
+  $('q-num').textContent='第 '+q.id+' 题'+(q.note?' ⚠️':'');
+  $('q-text').textContent=q.q;
+
+  const isFav=store.favorites.includes(q.id);
+  $('fav-btn').textContent=isFav?'★':'☆';
+  $('fav-btn').style.color=isFav?'#ecc94b':'#a0aec0';
+
+  const prevAnswer=store.answers[q.id];
+  const prevCorrect=store.correct[q.id];
+  const answered=prevAnswer!==undefined;
+  state.submitted=answered;
+  state.selected=answered?prevAnswer:null;
+
+  const wrap=$('options');wrap.innerHTML='';
+  const letters=['A','B','C','D'];
+  q.options.forEach((opt,i)=>{
+    const letter=letters[i];
+    const div=document.createElement('div');
+    div.className='option';
+    if(answered){
+      div.classList.add('disabled');
+      if(letter===q.answer)div.classList.add('correct');
+      if(letter===prevAnswer&&!prevCorrect)div.classList.add('wrong');
+    }else if(state.selected===letter){div.classList.add('selected');}
+    div.innerHTML='<span class="letter">'+letter+'</span><span class="text">'+escapeHtml(opt)+'</span>';
+    div.onclick=()=>selectOption(letter);
+    wrap.appendChild(div);
+  });
+
+  renderFeedback(q,answered,prevAnswer,prevCorrect);
+  $('prev-btn').disabled=state.index===0;
+  $('action-btn').textContent=answered?(state.index===total-1?'完成':'下一题'):'提交答案';
+  window.scrollTo(0,0);
+}
+
+function renderFeedback(q,answered,prevAnswer,prevCorrect){
+  const fb=$('feedback');fb.innerHTML='';
+  if(!answered)return;
+  let html=prevCorrect
+    ?'<div class="feedback ok">✅ 回答正确！<span class="ans">答案：'+q.answer+'</span></div>'
+    :'<div class="feedback err">❌ 回答错误。你选了 '+prevAnswer+'，<span class="ans">正确答案：'+q.answer+'</span></div>';
+  if(q.note)html+='<div class="note">⚠️ '+escapeHtml(q.note)+'</div>';
+  html+='<button class="btn btn-sm btn-outline" style="margin-top:10px" onclick="redoQuestion()">重做本题</button>';
+  fb.innerHTML=html;
+}
+
+function selectOption(letter){
+  if(state.submitted)return;
+  state.selected=letter;
+  document.querySelectorAll('#options .option').forEach((el,i)=>{
+    el.classList.toggle('selected',['A','B','C','D'][i]===letter);
+  });
+}
+
+function actionClick(){
+  const id=state.list[state.index];
+  const q=QUESTIONS.find(x=>x.id===id);
+  if(!state.submitted){
+    if(!state.selected){alert('请先选择一个答案');return;}
+    const correct=state.selected===q.answer;
+    store.answers[id]=state.selected;
+    store.correct[id]=correct;
+    if(correct){store.wrong=store.wrong.filter(x=>x!==id);}
+    else{if(!store.wrong.includes(id))store.wrong.push(id);}
+    saveStore();state.submitted=true;renderQuiz();
+  }else{
+    if(state.index<state.list.length-1){state.index++;renderQuiz();}
+    else{showResult();}
+  }
+}
+
+function prevQuestion(){if(state.index>0){state.index--;renderQuiz();}}
+
+function redoQuestion(){
+  const id=state.list[state.index];
+  delete store.answers[id];delete store.correct[id];
+  store.wrong=store.wrong.filter(x=>x!==id);
+  saveStore();state.submitted=false;state.selected=null;renderQuiz();
+}
+
+function toggleFavorite(){
+  const id=state.list[state.index];
+  const i=store.favorites.indexOf(id);
+  if(i>=0)store.favorites.splice(i,1);else store.favorites.push(id);
+  saveStore();renderQuiz();
+}
+
+function showResult(){
+  const total=state.list.length;
+  let correctCount=0;
+  state.list.forEach(id=>{if(store.correct[id])correctCount++;});
+  const rate=total?Math.round(correctCount/total*100):0;
+  $('result-rate').textContent=rate+'%';
+  $('result-text').textContent='本轮共 '+total+' 题，答对 '+correctCount+' 题';
+  showScreen('result');
+}
+
+function resetAll(){
+  if(confirm('确定要清除所有答题记录、错题和收藏吗？此操作不可恢复。')){
+    store={answers:{},correct:{},favorites:[],wrong:[]};
+    saveStore();renderHome();alert('已重置');
+  }
+}
+
+loadStore();showHome();
+</script>
+</body>
+</html>
